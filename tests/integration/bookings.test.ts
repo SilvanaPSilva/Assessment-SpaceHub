@@ -28,8 +28,8 @@ describe('Bookings CRUD lifecycle', () => {
 
     const bookingsData = {
       hubId: hubIdTest,
-      checking: '2026-11-01',
-      checkout: '2026-11-04'
+      checking: '2027-11-01',
+      checkout: '2027-11-04'
     };
 
     //1.1 Create a Booking Id - Store the booking ID for later requests and cleanup.
@@ -71,8 +71,8 @@ describe('Bookings CRUD lifecycle', () => {
       // 3. Update it
       const updatedData = {
         ...bookingsData,
-        checking: '2026-11-01',
-        checkout: '2026-11-07'
+        checking: '2027-11-01',
+        checkout: '2027-11-07'
       };
 
       const updated = await request(app)
@@ -130,8 +130,8 @@ describe('Bookings API error responses', () => {
       //.set('x-api-key', 'blahblah')
       .send({
         hubId: '507f1f77bcf86cd799439011',
-        checking: '2026-11-01',
-        checkout: '2026-11-04'
+        checking: '2027-11-01',
+        checkout: '2027-11-04'
       });
 
     expect(response.status).toBe(401);
@@ -187,8 +187,8 @@ describe('Bookings API error responses', () => {
       .set('x-api-key', 'blahblah')
       .send({
         hubId: '507f1f77bcf86cd799439011',
-        checking: '2026-11-01',
-        checkout: '2026-11-07'
+        checking: '2027-11-01',
+        checkout: '2027-11-07'
       });
 
     expect(response.status).toBe(404);
@@ -203,8 +203,8 @@ describe('Bookings API error responses', () => {
       //.set('x-api-key', 'blahblah')
       .send({
         hubId: '507f1f77bcf86cd799439011',//fake_id
-        checking: '2026-11-01',
-        checkout: '2026-11-07'
+        checking: '2027-11-01',
+        checkout: '2027-11-07'
       });
 
     expect(response.status).toBe(401);
@@ -221,7 +221,7 @@ describe('Bookings API error responses', () => {
       .send({        
         hubId: '507f1f77bcf86cd799439011',//fake_id
         checking: ' ',
-        checkout: '2026-11-07'
+        checkout: '2027-11-07'
       });
 
     expect(response.status).toBe(400);
@@ -237,7 +237,7 @@ describe('Bookings API error responses', () => {
       .set('x-api-key', 'blahblah')
       .send({
         hubId: '507f1f77bcf86cd799439011',//fake_id
-        checking: '2026-11-07',
+        checking: '2027-11-07',
         checkout: ' '
       });
 

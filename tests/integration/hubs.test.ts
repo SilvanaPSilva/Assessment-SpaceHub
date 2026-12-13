@@ -79,7 +79,6 @@ describe('Hub CRUD lifecycle', () => {
       expect(missing.status).toBe(404);
       expect(missing.body.message).toBe('Hub not found');
     } finally {
-
       // Clean up this test's hub even if an assertion fails
       if (hubId) {
         await request(app)

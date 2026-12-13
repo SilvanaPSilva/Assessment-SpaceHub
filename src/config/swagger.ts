@@ -4,7 +4,7 @@ const options: swaggerJSDoc.Options = {
     definition: {
         openapi: '3.0.0',
         info: {
-            title: 'Hubs and Bookings API',
+            title: 'SpaceHub',
             version: '1.0.0',
             description: 'REST API for managing hubs and bookings'
         },
