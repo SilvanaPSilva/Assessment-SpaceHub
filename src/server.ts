@@ -1,6 +1,6 @@
 import { app } from './app'
-import { env } from './config/env';
-import { connectDB } from "./config/database";
+import { env } from './core/config/env';
+import { connectDB } from './core/config/database';
 
 const port = env.port;
 

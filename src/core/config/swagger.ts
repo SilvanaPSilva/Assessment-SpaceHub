@@ -14,7 +14,7 @@ const options: swaggerJSDoc.Options = {
             },
         ],
     },    
-    apis: ['./src/controllers/*.ts', './src/models/*.ts']
+    apis: ['./src/features/**/*.controller.ts', './src/features/**/*.model.ts']
 };
 
 export const swaggerSpec = swaggerJSDoc(options);

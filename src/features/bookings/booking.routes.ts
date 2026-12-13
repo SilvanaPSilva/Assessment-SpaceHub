@@ -1,10 +1,9 @@
 import { Router } from 'express'; 
-import { authenticateKey } from '../middleware/auth.middleware'; // Import the authentication middleware
-import { logRequest } from '../middleware/logging.middleware'; // Import the logging middleware
-import { validate } from '../middleware/validate.middleware';
-import { BookingController } from '../controllers/bookings';
-import { createBookingsZSchema } from '../models/bookings';
-import { updateBookingsZSchema } from '../models/bookings';
+import { authenticateKey } from '../../core/middleware/auth.middleware'; // Import the authentication middleware
+import { logRequest } from '../../core/middleware/logging.middleware'; // Import the logging middleware
+import { validate } from '../../core/middleware/validate.middleware';
+import { BookingController } from './booking.controller';
+import { createBookingsZSchema, updateBookingsZSchema } from './booking.model';
 
 const router = Router();
 const bookingsController = new BookingController(); 

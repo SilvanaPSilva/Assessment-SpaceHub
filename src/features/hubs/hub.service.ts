@@ -1,4 +1,4 @@
-import { HubModel, IHub } from '../models/hubs';
+import { HubModel, IHub } from './hub.model';
 import { HydratedDocument } from 'mongoose';
 
 //#region ChatGPT -código price filter develop by ChatGPT.
@@ -26,11 +26,11 @@ export class HubService {
 
   async updateHub(id: string, hubData: Partial<IHub>): Promise<IHub | null> {
     const updateData = { ...hubData };
-    
+
     //Price is calculated by the service
     //#region ChatGPT -código price filter develop by ChatGPT.
     delete updateData.price;
-    
+
     if (hubData.capacity !== undefined) {
       updateData.price = prices[hubData.capacity];
     }

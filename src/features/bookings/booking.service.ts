@@ -1,6 +1,6 @@
 import { HydratedDocument } from 'mongoose';
-import { BookingModel, IBooking } from '../models/bookings';
-import { HubModel } from '../models/hubs'
+import { BookingModel, IBooking } from './booking.model';
+import { HubModel } from '../hubs/hub.model'
 
 export class BookingService {
 

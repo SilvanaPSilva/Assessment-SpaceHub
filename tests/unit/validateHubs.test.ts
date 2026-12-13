@@ -1,4 +1,4 @@
-import { createHubsZSchema } from "../../src/models/hubs";
+import { createHubsZSchema } from "../../src/features/hubs/hub.model";
 
 const validHub = {
     "roomNumber": 1,

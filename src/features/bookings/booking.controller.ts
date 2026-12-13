@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BookingService } from '../services/bookings';
+import { BookingService } from './booking.service';
 
 const bookingService = new BookingService();
 

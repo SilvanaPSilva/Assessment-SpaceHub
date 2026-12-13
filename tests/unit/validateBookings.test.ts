@@ -1,4 +1,4 @@
-import { createBookingsZSchema } from "../../src/models/bookings";
+import { createBookingsZSchema } from "../../src/features/bookings/booking.model";
 
 const validBooking = {
     hubId: "507f1f77bcf86cd799439011",

@@ -1,4 +1,4 @@
-import { connectDB, disconnectDB} from "../src/config/database";
+import { connectDB, disconnectDB} from "../src/core/config/database";
 
 beforeAll(async () => {
     console.log('Run once before tests');
