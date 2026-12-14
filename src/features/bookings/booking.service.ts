@@ -56,7 +56,7 @@ export class BookingService {
     return booking;
   }
 
-  async updateBookings(id: string, bookingData: Partial<IBooking>): Promise<IBooking> {
+  async updateBooking(id: string, bookingData: Partial<IBooking>): Promise<IBooking> {
 
     //Check if the Booking exist
     const existingBooking = await BookingModel.findById(id);

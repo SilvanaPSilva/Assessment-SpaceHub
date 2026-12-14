@@ -53,7 +53,7 @@ export const bookingParamsSchema = z.object({
  *            format: date
  *            example: "2026-11-03"         
  */
-export const createBookingsZSchema = z.object({
+export const createBookingZSchema = z.object({
   body: z.object({
     hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID'),
     checking: z.iso.date(),
@@ -80,7 +80,7 @@ export const createBookingsZSchema = z.object({
  *            format: date
  *            example: "2026-11-03"   
  */
-export const updateBookingsZSchema = z.object({
+export const updateBookingZSchema = z.object({
   params: bookingParamsSchema.shape.params,
   body: z.object({
     hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID').optional(), //chatGPT

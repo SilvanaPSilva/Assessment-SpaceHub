@@ -166,7 +166,7 @@ export class BookingController {
    */
     updateBooking = async (req: Request, res: Response): Promise<void> => {
         const bookingId = getBookingById(req); //Reusable helper - Line 91
-        const updatedBooking = await bookingService.updateBookings(bookingId, req.body);
+        const updatedBooking = await bookingService.updateBooking(bookingId, req.body);
 
         res.status(200).json(updatedBooking);
     };
