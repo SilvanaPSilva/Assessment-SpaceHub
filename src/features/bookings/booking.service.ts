@@ -1,6 +1,7 @@
 import { HydratedDocument } from 'mongoose';
 import { BookingModel, IBooking } from './booking.model';
 import { HubModel } from '../hubs/hub.model'
+import { NotFoundError, ValidationError } from '../../core/apperrors/apperrors';
 
 export class BookingService {
 
@@ -17,15 +18,15 @@ export class BookingService {
 
     //Validation Data
     if (Number.isNaN(checking.getTime()) || Number.isNaN(checkout.getTime())) {
-      throw new Error('Invalid booking dates');
+      throw new ValidationError('Invalid booking dates');
     }
 
     if (checking <= today) {
-      throw new Error('Bookings must be made at least one day in advance.')
+      throw new ValidationError('Bookings must be made at least one day in advance.')
     }
 
     if (checking >= checkout) {
-      throw new Error('Check-out must be after check-in.')
+      throw new ValidationError('Check-out must be after check-in.')
     }
 
     const totalDays = (Date.UTC(checkout.getFullYear(), checkout.getMonth(), checkout.getDate()) - Date.UTC(checking.getFullYear(), checking.getMonth(), checking.getDate())) / (1000 * 60 * 60 * 24);
@@ -33,12 +34,12 @@ export class BookingService {
 
     const hubBooked = await HubModel.findById(bookingData.hubId);
     if (!hubBooked) {
-      throw new Error("Hub not found")
+      throw new NotFoundError("Hub")
     }
     if (hubBooked.price === undefined) {
       throw new Error("Hub price is not avaliable")
     }
-    
+
     const invoice = totalDays * hubBooked.price;
 
     const booking = new BookingModel({ ...bookingData, totalDays, invoice });
@@ -49,18 +50,21 @@ export class BookingService {
     return await BookingModel.find().lean();
   }
 
-  async getBookingById(id: string): Promise<IBooking | null> {
-    return await BookingModel.findById(id).lean();
+  async getBookingById(id: string): Promise<IBooking> {
+    const booking = await BookingModel.findById(id).lean();
+    if (!booking) throw new NotFoundError('Booking');
+    return booking;
   }
 
-  async updateBookings(id: string, bookingData: Partial<IBooking>): Promise<IBooking | null> {
+  async updateBookings(id: string, bookingData: Partial<IBooking>): Promise<IBooking> {
 
+    //Check if the Booking exist
     const existingBooking = await BookingModel.findById(id);
-
     if (!existingBooking) {
-      return null;
+      throw new NotFoundError('Booking');
     }
 
+    //Dates Checking, Checkout, Day
     const checkingUpdate = new Date(bookingData.checking ?? existingBooking.checking);
     checkingUpdate.setHours(0, 0, 0, 0);
 
@@ -70,16 +74,17 @@ export class BookingService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    // Validate booking dates
     if (Number.isNaN(checkingUpdate.getTime()) || Number.isNaN(checkoutUpdate.getTime())) {
-      throw new Error('Invalid booking dates');
+      throw new ValidationError('Invalid booking dates');
     }
 
     if (checkingUpdate <= today) {
-      throw new Error('Bookings must be made at least one day in advance.')
+      throw new ValidationError('Bookings must be made at least one day in advance.')
     }
 
     if (checkingUpdate >= checkoutUpdate) {
-      throw new Error('Check-out must be after check-in.')
+      throw new ValidationError('Check-out must be after check-in.')
     }
 
     const totalDaysUpdate = (Date.UTC(checkoutUpdate.getFullYear(), checkoutUpdate.getMonth(), checkoutUpdate.getDate()) - Date.UTC(checkingUpdate.getFullYear(), checkingUpdate.getMonth(), checkingUpdate.getDate())) / (1000 * 60 * 60 * 24);
@@ -87,7 +92,7 @@ export class BookingService {
     const hubBooked_IdUpdate = bookingData.hubId ?? existingBooking.hubId;
     const hubBooked_Update = await HubModel.findById(hubBooked_IdUpdate);
     if (!hubBooked_Update) {
-      throw new Error("Hub not found")
+      throw new NotFoundError("Hub")
     }
     if (hubBooked_Update.price === undefined) {
       throw new Error("Hub price is not avaliable")
@@ -96,10 +101,14 @@ export class BookingService {
     const invoice = totalDaysUpdate * hubBooked_Update.price;
 
     const updateBooking = { ...bookingData, hubId: hubBooked_IdUpdate, checking: checkingUpdate, checkout: checkoutUpdate, totalDays: totalDaysUpdate, invoice };
-    return await BookingModel.findByIdAndUpdate(id, updateBooking, { returnDocument: 'after', runValidators: true }).lean();
+    const changedBooking = await BookingModel.findByIdAndUpdate(id, updateBooking, { returnDocument: 'after', runValidators: true }).lean();
+    if (!changedBooking) throw new NotFoundError('Booking');
+    return changedBooking;
   }
 
-  async deleteBooking(id: string): Promise<IBooking | null> {
-    return await BookingModel.findByIdAndDelete(id).lean();
+  async deleteBooking(id: string): Promise<IBooking> {
+    const deletedBooking = await BookingModel.findByIdAndDelete(id).lean();
+    if (!deletedBooking) throw new NotFoundError('Booking');
+    return deletedBooking;
   }
 }

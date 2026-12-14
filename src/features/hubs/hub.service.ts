@@ -1,5 +1,6 @@
 import { HubModel, IHub } from './hub.model';
 import { HydratedDocument } from 'mongoose';
+import { NotFoundError } from '../../core/apperrors/apperrors';
 
 //#region ChatGPT -código price filter develop by ChatGPT.
 const prices: Record<IHub['capacity'], number> = {
@@ -15,8 +16,10 @@ export class HubService {
     return await HubModel.find().lean();
   }
 
-  async getHubById(id: string): Promise<IHub | null> {
-    return await HubModel.findById(id).lean();
+  async getHubById(id: string): Promise<IHub> {
+    const hub = await HubModel.findById(id).lean();
+    if (!hub) throw new NotFoundError('Hub');
+    return hub;
   }
 
   async createHub(hubData: IHub): Promise<HydratedDocument<IHub>> {
@@ -24,25 +27,25 @@ export class HubService {
     return await hub.save();
   }
 
-  async updateHub(id: string, hubData: Partial<IHub>): Promise<IHub | null> {
+  async updateHub(id: string, hubData: Partial<IHub>): Promise<IHub> {
     const updateData = { ...hubData };
-
-    //Price is calculated by the service
-    //#region ChatGPT -código price filter develop by ChatGPT.
     delete updateData.price;
-
     if (hubData.capacity !== undefined) {
       updateData.price = prices[hubData.capacity];
     }
-    //#endregion
 
-    return await HubModel.findByIdAndUpdate(id, updateData, {
+    const updateHub = await HubModel.findByIdAndUpdate(id, updateData, {
       returnDocument: 'after', runValidators: true
-    })
-      .lean();
+    }).lean();
+    if (!updateHub) throw new NotFoundError('Hub')
+
+    return updateHub;
   }
 
-  async deleteHub(id: string): Promise<IHub | null> {
-    return await HubModel.findByIdAndDelete(id).lean();
+  async deleteHub(id: string): Promise<IHub> {
+    const deletedHub = await HubModel.findByIdAndDelete(id).lean();
+    if (!deletedHub) throw new NotFoundError('Hub');
+    return deletedHub;
   }
+
 }

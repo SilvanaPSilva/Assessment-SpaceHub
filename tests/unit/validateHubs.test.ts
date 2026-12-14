@@ -7,44 +7,44 @@ const validHub = {
 }
 
 describe('Test Hub Validation', () => {
-    it('should pass for the following valid data', () => {
+    it('Should pass for the following valid data', () => {
         expect(() => createHubsZSchema.parse(
-            validHub)).not.toThrow();
+           {body: validHub})).not.toThrow();
     });
     
-    it('should fail for a missing roomNumber', () => {
+    it('Should fail for a missing roomNumber', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "roomNumber": undefined })).toThrow();
+            { body: {...validHub, "roomNumber": undefined} })).toThrow();
     });
     
-    it('should fail for the Room Number bigger than 4', () => {
+    it('Should fail for the Room Number bigger than 4', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "roomNumber": 11 })).toThrow();
+            { body: { ...validHub, "roomNumber": 11 }})).toThrow();
     });
     
-    it('should fail for the Room Number less than 1', () => {
+    it('Should fail for the Room Number less than 1', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "roomNumber": 0 })).toThrow();
+            {body: { ...validHub, "roomNumber": 0 }})).toThrow();
     });
 
-    it('should fail for an empty roomNumber ', () => {
+    it('Should fail for an empty roomNumber ', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "roomNumber": '' })).toThrow();
+            {body: { ...validHub, "roomNumber": '' }})).toThrow();
     });
    
-    it('should fail for the missing capacity ', () => {
+    it('Should fail for the missing capacity ', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "capacity": undefined })).toThrow();
+           {body: { ...validHub, "capacity": undefined }})).toThrow();
     });   
 
-    it('should fail for an empty capacity', () => {
+    it('Should fail for an empty capacity', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "capacity": '' })).toThrow();
+           {body: { ...validHub, "capacity": '' }})).toThrow();
     });
 
-    it('should fail for the unparsaable equipment ', () => {
+    it('Should fail for the unparsaable equipment ', () => {
         expect(() => createHubsZSchema.parse(
-            { ...validHub, "equipment": 'equipment not avaliable' })).toThrow();
+           {body: { ...validHub, "equipment": 'equipment not avaliable' }})).toThrow();
     });
 
 });

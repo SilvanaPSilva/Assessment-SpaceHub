@@ -11,7 +11,6 @@ const envSchema = z.object({
 
 const result = envSchema.safeParse(process.env);
 
-
 if (!result.success) {
     console.error("Environment validation failed");
     console.error(z.prettifyError(result.error));

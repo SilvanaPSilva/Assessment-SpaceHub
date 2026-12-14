@@ -2,6 +2,7 @@ import { app } from './app'
 import { env } from './core/config/env';
 import { connectDB } from './core/config/database';
 
+
 const port = env.port;
 
 const startServer = async () => {
@@ -15,7 +16,6 @@ const startServer = async () => {
       else {
         console.error("Error starting server:", error);
       }
-
     }
     else {
       console.log(`Server running on port ${port}`);

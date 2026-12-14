@@ -14,14 +14,21 @@ export interface IBooking {
 //Schema Mongoose
 const bookingSchema = new Schema<IBooking>(
   {
-    hubId: { type: String, required: true, ref: 'Hub'},
+    hubId: { type: String, required: true, ref: 'Hub' },
     checking: { type: Date, required: true },
     checkout: { type: Date, required: true },
-    totalDays: {type: Number, required: true, min: 1 },
-    invoice: { type: Number, required: false},
+    totalDays: { type: Number, required: true, min: 1 },
+    invoice: { type: Number, required: false },
   },
   { timestamps: true }
 );
+
+export const bookingParamsSchema = z.object({
+    params: z.object({
+        id: z.string()
+            .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId')
+    })
+})
 
 /**
  * @openapi
@@ -47,9 +54,11 @@ const bookingSchema = new Schema<IBooking>(
  *            example: "2026-11-03"         
  */
 export const createBookingsZSchema = z.object({
-  hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID'),
-  checking: z.iso.date(),
-  checkout: z.iso.date(),
+  body: z.object({
+    hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID'),
+    checking: z.iso.date(),
+    checkout: z.iso.date(),
+  }),
 });
 
 /**
@@ -72,9 +81,12 @@ export const createBookingsZSchema = z.object({
  *            example: "2026-11-03"   
  */
 export const updateBookingsZSchema = z.object({
-  hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID').optional(), //chatGPT
-  checking: z.iso.date().optional(),
-  checkout: z.iso.date().optional(),
+  params: bookingParamsSchema.shape.params,
+  body: z.object({
+    hubId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid hub ID').optional(), //chatGPT
+    checking: z.iso.date().optional(),
+    checkout: z.iso.date().optional(),
+  }),
 });
 
 export const BookingModel = model<IBooking>('Booking', bookingSchema);

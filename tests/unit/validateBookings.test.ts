@@ -7,32 +7,32 @@ const validBooking = {
 }
 
 describe('Test Booking Validation', () => {
-    it('should pass for the following valid data', () => {
+    it('Should pass for the following valid data', () => {
         expect(() => createBookingsZSchema.parse(
-            validBooking)).not.toThrow();
+            {body: validBooking})).not.toThrow();
     });
 
-    it('should fail for a missing date', () => {
+    it('Should fail for a missing date', () => {
         expect(() => createBookingsZSchema.parse(
-            { ...validBooking, "checking": undefined })).toThrow();
+           {body: { ...validBooking, "checking": undefined }})).toThrow();
 
         expect(() => createBookingsZSchema.parse(
-            { ...validBooking, "checkout": undefined })).toThrow();
+            {body: { ...validBooking, "checkout": undefined }})).toThrow();
     });
 
-    it('should fail for an invalid date format', () => {
-        expect(() => createBookingsZSchema.parse({
-            ...validBooking, checking: "01/11/2026" })).toThrow();
+    it('Should fail for an invalid date format', () => {
+        expect(() => createBookingsZSchema.parse(
+           {body: {...validBooking, checking: "01/11/2026" }})).toThrow();
     });
 
-    it('should fail for missing hubId', () => {
+    it('Should fail for missing hubId', () => {
         expect(() => createBookingsZSchema.parse(
-            { ...validBooking, "hubId": undefined })).toThrow();
+            {body: { ...validBooking, "hubId": undefined }})).toThrow();
     });
 
-    it('should fail for an empty hubId', () => {
+    it('Should fail for an empty hubId', () => {
         expect(() => createBookingsZSchema.parse(
-            { ...validBooking, "hubId": '' })).toThrow();
+           {body: { ...validBooking, "hubId": '' }})).toThrow();
     });
 
 });

@@ -13,12 +13,19 @@ export interface IHub {
 const hubSchema = new Schema<IHub>(
     {
         roomNumber: { type: Number, required: true, min: 1, max: 4 },
-        capacity: { type: String, required: true, enum: ['1-2', '3-5', '6-10', '10'] },
+        capacity: { type: String, required: true, enum: ['1-2', '3-5', '6-10'] },
         equipment: { type: [String], enum: ['Cable', 'TV', 'Projector'], default: [] },
         price: { type: Number, required: false, min: 0 },
     },
     { timestamps: true }
 );
+
+export const hubParamsSchema = z.object({
+    params: z.object({
+        id: z.string()
+            .regex(/^[0-9a-fA-F]{24}$/, 'Invalid Hub Id')
+    }),
+});
 
 /**
  * @openapi
@@ -46,9 +53,11 @@ const hubSchema = new Schema<IHub>(
  *             enum: [ "Cable", "TV", "Projector" ]
  */
 export const createHubsZSchema = z.object({
-    roomNumber: z.number().int().min(1).max(4),
-    capacity: z.enum(['1-2', '3-5', '6-10', '10']),
-    equipment: z.array(z.enum(['Cable', 'TV', 'Projector'])).optional(),    
+    body: z.object({
+        roomNumber: z.number().int().min(1).max(4),
+        capacity: z.enum(['1-2', '3-5', '6-10']),
+        equipment: z.array(z.enum(['Cable', 'TV', 'Projector'])).optional(),
+    }),
 });
 
 /**
@@ -74,10 +83,12 @@ export const createHubsZSchema = z.object({
  *             enum: [ "Cable", "TV", "Projector" ]
  */
 export const updateHubsZSchema = z.object({
-    roomNumber: z.number().int().min(1).max(4).optional(),
-    capacity: z.enum(['1-2', '3-5', '6-10', '10']).optional(),
-    equipment: z.array(z.enum(['Cable', 'TV', 'Projector'])).optional(),
-    //price: z.number().min(0).optional(),
+    params: hubParamsSchema.shape.params,
+    body: z.object({
+        roomNumber: z.number().int().min(1).max(4).optional(),
+        capacity: z.enum(['1-2', '3-5', '6-10']).optional(),
+        equipment: z.array(z.enum(['Cable', 'TV', 'Projector'])).optional(),
+    }),
 });
 
 export const HubModel = model<IHub>('Hub', hubSchema);

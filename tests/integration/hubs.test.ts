@@ -2,6 +2,7 @@ import request from "supertest";
 import { app } from "../../src/app";
 import mongoose from 'mongoose';
 
+//SUCESS- Test sucessful retrieval all hubs
 describe('GET /hubs', () => {
   it('returns all hubs', async () => {
     const response = await request(app)
@@ -10,8 +11,9 @@ describe('GET /hubs', () => {
   });
 });
 
+//CRUD - Test the complete Hub lifecycle
 describe('Hub CRUD lifecycle', () => {
-  it('should create, retrieve, update and delete a Hub', async () => {
+  it('Should create, retrieve, update and delete a Hub', async () => {
     const hubData = {
       roomNumber: 1,
       capacity: '1-2',
@@ -89,9 +91,9 @@ describe('Hub CRUD lifecycle', () => {
   });//close it
 }); //close describe
 
-//test no api key for post request
-describe('Hub API error responses', () => {
-  it('should reject a POST without an API key', async () => {
+//AUTENTICATION - Tests for API KEY autentication
+describe('AUTENTITCATION - Hub autentication erros', () => {
+  it('Should reject a POST without an API key', async () => {
     const response = await request(app)
       .post('/api/v1/hubs')
       //.set('x-api-key', 'blahblah')
@@ -107,55 +109,7 @@ describe('Hub API error responses', () => {
     );
   });
 
-  //test invalid equipment POST REQUEST
-  it('should reject a POST with an invalid equipment', async () => {
-    const response = await request(app)
-      .post('/api/v1/hubs')
-      .set('x-api-key', 'blahblah')
-      .send({
-        roomNumber: 1,
-        capacity: "3-5",
-        equipment: ["laptop"]
-      });
-
-    expect(response.status).toBe(400);
-    expect(response.body.message).toBe('Validation failed');
-    expect(response.body.errors).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: ['equipment', 0],
-        })
-      ])
-    );
-  });
-  
-  //Delete inexisting hub
-  it('should return 404 when deleting a non-existent hub', async () => {
-    const missingId = new mongoose.Types.ObjectId().toString();
-    const response = await request(app)
-      .delete(`/api/v1/hubs/${missingId}`);
-
-    expect(response.status).toBe(404);
-    expect(response.body.message).toBe('Hub not found');
-  });
-
-  //test update invalid INVALID HUB for PUT REQUEST
-  it('should return 404 when updating a non-existent hub', async () => {
-    const missingId = new mongoose.Types.ObjectId().toString();//fake id
-    const response = await request(app)
-      .put(`/api/v1/hubs/${missingId}`)
-      .set('x-api-key', 'blahblah')
-      .send({
-        roomNumber: 1,
-        capacity: "3-5",
-        equipment: ['Cable', 'TV', 'Projector']
-      });
-
-    expect(response.status).toBe(404);
-    expect(response.body.message).toBe('Hub not found');
-  });
-
-  //test unauthorized PUT REQUEST
+  //PUT REQUEST - Test unauthorized
   it('should return 401 when updating a hub without an API key', async () => {
     const missingId = new mongoose.Types.ObjectId().toString();
     const response = await request(app)
@@ -170,11 +124,90 @@ describe('Hub API error responses', () => {
     expect(response.status).toBe(401);
     expect(response.body.message).toBe('Unauthorized: Missing api-key header');
   });
+});
 
-  //test invalid roomNumber for PUT REQUEST
-  it('should return 400 when updating a hub with an invalid roomNumber', async () => {
+//VALIDATION - Tests invalid request parameters
+describe('VALIDATION - Hubs ID validations erros', () => {
+  const invalidId = 123
+
+  //GET REQUEST - Test retrieving a hub with an invalid ID
+  it('Should return 400 when retrieving a hub with an invalid ID', async () => {
+    const response = await request(app).get('/api/v1/hubs/123')
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Validation failed');
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ['params', 'id'],
+        })
+      ])
+    );
+  });
+
+  //PUT REQUEST - Test invalid ID
+  it('Should return 400 when updating a hub with an invalid ID', async () => {
+    const response = await request(app)
+      .put(`/api/v1/hubs/${invalidId}`)
+      .set('x-api-key', 'blahblah')
+      .send({
+        roomNumber: 1,
+        capacity: "3-5",
+        equipment: ['Cable', 'TV', 'Projector']
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Validation failed');
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ['params', 'id'],
+        })
+      ])
+    );
+  });
+
+  //DELETE REQUEST - Test invalid ID
+  it('Should return 400 when deleting a hub with an invalid ID', async () => {
+    const response = await request(app).delete(`/api/v1/hubs/${invalidId}`);
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Validation failed');
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ['params', 'id'],
+        })
+      ])
+    );
+  });
+});
+
+//VALIDATION - Tests invalid request parameters body
+describe('VALIDATION - Hubs data validations', () => {
+  //POST REQUEST - Test invalid equipment
+  it('Should reject a POST with an invalid equipment', async () => {
+    const response = await request(app)
+      .post('/api/v1/hubs')
+      .set('x-api-key', 'blahblah')
+      .send({
+        roomNumber: 1,
+        capacity: "3-5",
+        equipment: ["laptop"]
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Validation failed');
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ['body', 'equipment', 0],
+        })
+      ])
+    );
+  });
+
+  //PUT REQUEST - Test Invalid roomNumber 
+  it('Should return 400 when updating a hub with an invalid roomNumber', async () => {
     const missingId = new mongoose.Types.ObjectId().toString();
-
     const response = await request(app)
       .put(`/api/v1/hubs/${missingId}`)
       .set('x-api-key', 'blahblah')
@@ -186,6 +219,41 @@ describe('Hub API error responses', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.message).toBe('Validation failed');
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: ['body', 'roomNumber'],
+        })
+      ])
+    );
+  });
+});
+
+//NOT FOUND - Tests non-existent Hubs
+describe('NOT FOUND - Hub not found errors', () => {
+  //PUT REQUEST - Test update invalid HUB
+  it('Should return 404 when updating a non-existent hub', async () => {
+    const missingId = new mongoose.Types.ObjectId().toString();//fake id
+    const response = await request(app)
+      .put(`/api/v1/hubs/${missingId}`)
+      .set('x-api-key', 'blahblah')
+      .send({
+        roomNumber: 1,
+        capacity: "3-5",
+        equipment: ['Cable', 'TV', 'Projector']
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe('Hub not found');
   });
 
+  //DELETE REQUEST - Test inexisting hub
+  it('Should return 404 when deleting a non-existent hub', async () => {
+    const missingId = new mongoose.Types.ObjectId().toString();
+    const response = await request(app)
+      .delete(`/api/v1/hubs/${missingId}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe('Hub not found');
+  });
 });
