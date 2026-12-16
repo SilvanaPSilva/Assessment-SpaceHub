@@ -6,6 +6,7 @@ import { NotFoundError, ValidationError } from '../../core/apperrors/apperrors';
 export class BookingService {
 
   async createBooking(bookingData: IBooking): Promise<HydratedDocument<IBooking>> {
+    
     //#region ChatGPT
     const checking = new Date(bookingData.checking);
     checking.setHours(0, 0, 0, 0);
@@ -64,7 +65,9 @@ export class BookingService {
       throw new NotFoundError('Booking');
     }
 
-    //Dates Checking, Checkout, Day
+    //CustomerName, Checking, Checkout, Day    
+    const updateCustomerName = bookingData.customerName ?? existingBooking.customerName;
+
     const checkingUpdate = new Date(bookingData.checking ?? existingBooking.checking);
     checkingUpdate.setHours(0, 0, 0, 0);
 
@@ -100,7 +103,8 @@ export class BookingService {
 
     const invoice = totalDaysUpdate * hubBooked_Update.price;
 
-    const updateBooking = { ...bookingData, hubId: hubBooked_IdUpdate, checking: checkingUpdate, checkout: checkoutUpdate, totalDays: totalDaysUpdate, invoice };
+
+    const updateBooking = { ...bookingData, customerName: updateCustomerName, hubId: hubBooked_IdUpdate, checking: checkingUpdate, checkout: checkoutUpdate, totalDays: totalDaysUpdate, invoice };
     const changedBooking = await BookingModel.findByIdAndUpdate(id, updateBooking, { returnDocument: 'after', runValidators: true }).lean();
     if (!changedBooking) throw new NotFoundError('Booking');
     return changedBooking;

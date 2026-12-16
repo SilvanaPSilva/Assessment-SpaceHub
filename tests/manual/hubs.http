@@ -12,8 +12,8 @@ content-type: application/json
 x-api-key: blahblah
 
 {
-  "roomNumber": 1,
-  "capacity": "3-5"
+  "roomNumber": 4,
+  "capacity": "6-10"
 }
 
 ### 

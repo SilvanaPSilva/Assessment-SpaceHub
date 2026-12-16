@@ -14,7 +14,7 @@ describe('GET /hubs', () => {
 //CRUD - Test the complete Hub lifecycle
 describe('Hub CRUD lifecycle', () => {
   it('Should create, retrieve, update and delete a Hub', async () => {
-    const hubData = {
+    const hubData = {      
       roomNumber: 1,
       capacity: '1-2',
       equipment: ['Cable', 'Projector']

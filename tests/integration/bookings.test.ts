@@ -29,6 +29,7 @@ describe('Bookings CRUD lifecycle', () => {
     const hubIdTest = createdHub.body._id;
 
     const bookingsData = {
+      customerName: "Silvia",
       hubId: hubIdTest,
       checking: '2027-11-01',
       checkout: '2027-11-04'
@@ -48,6 +49,7 @@ describe('Bookings CRUD lifecycle', () => {
       expect(created.status).toBe(201);
       expect(bookingsId).toEqual(expect.any(String));
       expect(created.body.hubId).toBe(hubIdTest);
+      expect(created.body.customerName).toBe(bookingsData.customerName);
       expect(created.body.checking.slice(0, 10)).toBe(bookingsData.checking);
       expect(created.body.checkout.slice(0, 10)).toBe(bookingsData.checkout);
       expect(created.body.totalDays).toBe(3);
@@ -60,6 +62,7 @@ describe('Bookings CRUD lifecycle', () => {
       expect(retrieved.status).toBe(200);
       expect(retrieved.body._id).toBe(bookingsId);
       expect(retrieved.body.hubId).toBe(hubIdTest);
+      expect(retrieved.body.customerName).toBe(bookingsData.customerName);
       expect(retrieved.body.checking.slice(0, 10)).toBe(bookingsData.checking);
       expect(retrieved.body.checkout.slice(0, 10)).toBe(bookingsData.checkout);
       expect(retrieved.body.totalDays).toBe(3);
@@ -68,6 +71,7 @@ describe('Bookings CRUD lifecycle', () => {
       // 3. Update it
       const updatedData = {
         ...bookingsData,
+        customerName: "Maria",
         checking: '2027-11-01',
         checkout: '2027-11-07'
       };
@@ -80,6 +84,7 @@ describe('Bookings CRUD lifecycle', () => {
       expect(updated.status).toBe(200);
       expect(updated.body._id).toBe(bookingsId);
       expect(updated.body.hubId).toBe(hubIdTest);
+      expect(updated.body.customerName).toBe(updatedData.customerName);
       expect(updated.body.checking.slice(0, 10)).toBe(updatedData.checking);
       expect(updated.body.checkout.slice(0, 10)).toBe(updatedData.checkout);
       expect(updated.body.totalDays).toBe(6);
@@ -125,6 +130,7 @@ describe('AUTENTITCATION - Bookings autentication erros', () => {
       .post('/api/v1/bookings')
       //.set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',
         checking: '2027-11-01',
         checkout: '2027-11-04'
@@ -141,6 +147,7 @@ describe('AUTENTITCATION - Bookings autentication erros', () => {
       .put(`/api/v1/bookings/${missingId}`)
       //.set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',//fake_id
         checking: '2027-11-01',
         checkout: '2027-11-07'
@@ -167,6 +174,7 @@ describe('VALIDATION - Booking data validation errors', () => {
         .post('/api/v1/bookings')
         .set('x-api-key', 'blahblah')
         .send({
+          customerName: "Silvia",
           hubId: '507f1f77bcf86cd799439011',
           checking: dates.checking,
           checkout: dates.checkout
@@ -192,6 +200,7 @@ describe('VALIDATION - Booking data validation errors', () => {
       .put(`/api/v1/bookings/${missingId}`)
       .set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',//fake_id
         checking: ' ',
         checkout: '2027-11-07'
@@ -216,6 +225,7 @@ describe('VALIDATION - Booking data validation errors', () => {
       .put(`/api/v1/bookings/${missingId}`)
       .set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',//fake_id
         checking: '2027-11-07',
         checkout: ' '
@@ -257,6 +267,7 @@ describe('VALIDATION - Bookings with Invalid ID`s', () => {
       .put(`/api/v1/bookings/${invalidId}`)
       .set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',
         checking: '2027-11-01',
         checkout: '2027-11-07'
@@ -307,6 +318,7 @@ describe('NOT FOUND - Booking not found errors', () => {
       .put(`/api/v1/bookings/${missingId}`)
       .set('x-api-key', 'blahblah')
       .send({
+        customerName: "Silvia",
         hubId: '507f1f77bcf86cd799439011',
         checking: '2027-11-01',
         checkout: '2027-11-07'
