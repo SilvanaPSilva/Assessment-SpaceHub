@@ -14,6 +14,18 @@ const options: swaggerJSDoc.Options = {
             },
         ],
         components: {
+            securitySchemes: {
+                ApiKeyAuth: {
+                    type: 'apiKey',
+                    in: 'header',
+                    name: 'x-api-key'
+                },
+                BearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT'
+                }
+            },
             schemas: {
                 ValidationErrorResponse: {
                     type: 'object',
@@ -24,11 +36,11 @@ const options: swaggerJSDoc.Options = {
                         },
                         message: {
                             type: 'string',
-                            example: false
+                            example: 'Validation Failed'
                         },
                         errors: {
                             type: 'array',
-                            item: {
+                            items: {
                                 type: 'object',
                                 properties: {
                                     path: {
@@ -80,7 +92,7 @@ const options: swaggerJSDoc.Options = {
             }
         },
     },
-    apis: ['./src/features/**/*.controller.ts', './src/features/**/*.model.ts']
+    apis: ['./src/features/**/*.controller.ts', './src/features/**/*.model.ts', './src/core/auth/*.controller.ts']
 };
 
 export const swaggerSpec = swaggerJSDoc(options);

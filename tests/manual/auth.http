@@ -1,0 +1,154 @@
+#aut.http data
+@authEndpoint = http://localhost:3000/api/v1
+@accessToken = {{loginUser.response.body.token}}
+
+#aut.http | Data testing login
+@name = Ivete
+@testEmail = ivetesangalo@example.com
+@testPassword = password123
+
+###
+@cookieValue = {{loginUser.response.headers.Set-Cookie}}
+
+POST {{authEndpoint}}/auth/refresh HTTP/1.1
+Cookie: {{cookieValue}}
+
+###
+
+POST {{authEndpoint}}/auth/logout HTTP/1.1
+Cookie: {{cookieValue}}
+
+###
+# Register new user - [C]RUD OPERATIONS
+# @name newUser
+POST {{authEndpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+  "name": "{{name}}",
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### - 200 OK
+# Login user
+# @name loginUser
+POST {{authEndpoint}}/auth/login HTTP/1.1
+content-type: application/json
+
+{  
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### -  401 Unauthorized / 200 OK
+# Get the authenticated user's details | Read 
+GET {{authEndpoint}}/auth/me HTTP/1.1
+Authorization: Bearer {{accessToken}}
+
+###
+# Update the authenticated user's details | CR[U]D 
+# aut.http | UpdateData testing login
+@updateName = AssessmentPart3
+@upadateEmail = assessmentpart3@unalestrage.com
+@password = Assessment123!
+
+PUT {{authEndpoint}}/auth/me HTTP/1.1
+Authorization: Bearer {{accessToken}}
+content-type: application/json
+
+{  
+  "name": "{{updateName}}",
+  "email": "{{upadateEmail}}" 
+}
+
+###
+# Update the authenticated user's Password | CR[U]D 
+@currentPassword = Assessment123
+@newpassword = newPassword123
+PUT {{authEndpoint}}/auth/me/password HTTP/1.1
+Authorization: Bearer {{accessToken}}
+content-type: application/json
+
+{  
+  "currentPassword": "{{currentPassword}}",
+  "newPassword": "{{newpassword}}" 
+}
+
+###
+#FROM BOOKING.HTTP - DATA TO CREATE A CAR
+@endpoint = http://localhost:3000/api/v1/bookings
+//@newHub = 6acf6fc202108ed6d39cdf1d
+@hubId = {{postHubForABooking.response.body._id}}
+@newbooking = {{postABooking.response.body._id}}
+@fakeId = 6acab644a37aacc98fa475c8
+@invalidId = 123olf
+@Year = 2020
+
+
+### SUCCESS - Booking CRUD lifecycle
+# POST | >>> FIRST <<< CREATE AN HUB 
+# @name postHubForABooking
+POST http://localhost:3000/api/v1/hubs HTTP/1.1
+content-type: application/json
+x-api-key: blahblah
+
+{  
+  "roomNumber": 1,
+  "capacity": "3-5",
+  "equipment": ["TV"]
+}
+
+###
+# 1.POST request with correct data.
+# @name postABooking
+POST {{endpoint}} HTTP/1.1
+content-type: application/json
+x-api-key: blahblah
+
+{
+  "customerName": "Silvana",
+  "hubId": "{{hubId}}",
+  "checking": "2027-11-01",
+  "checkout": "2027-11-04"
+}
+
+
+###
+# DELETE - Delete with token autentication | CRU[D] OPERATION 
+DELETE {{endpoint}}/{{newbooking}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+###
+# DELETE - Delete with fake carID | CRU[D] OPERATION 
+DELETE {{endpoint}}/{{fakeId}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+###
+# DELETE - Delete with invalid carID | CRU[D] OPERATION 
+DELETE {{endpoint}}/{{invalidId}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+###
+# Delete without a token | Expected: 401
+DELETE {{endpoint}}/{{newbooking}} HTTP/1.1
+
+## VS Code >> Settings > remember cookies > desmarcar
+###
+# @name refreshSession
+# Normal refresh | Expected: 200
+POST {{authEndpoint}}/auth/refresh HTTP/1.1
+Cookie: {{loginUser.response.headers.Set-Cookie}}
+
+###
+# Reuse the OLD cookie | Expected: 401
+POST {{authEndpoint}}/auth/refresh HTTP/1.1
+Cookie: {{loginUser.response.headers.Set-Cookie}}
+
+###
+# Try the NEW cookie after revocation | Expected: 401
+POST {{authEndpoint}}/auth/refresh HTTP/1.1
+Cookie: {{refreshSession.response.headers.Set-Cookie}}
